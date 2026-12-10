@@ -14,22 +14,26 @@ App web qui affiche, pour chaque objet recherché, **les offres les moins chère
 
 Python 3.10+ requis.
 
+### Lancement en une commande
+
+- **Linux / macOS** : `bash run.sh`
+- **Windows** : double-cliquez sur `run.bat` (ou `run.bat` dans un terminal)
+
+Le script crée l'environnement virtuel, installe les dépendances, crée `.env` s'il manque, puis démarre le serveur.
+
+### Manuellement
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate   # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env        # puis renseignez votre MISTRAL_API_KEY
-```
-
-La clé API est disponible sur [console.mistral.ai](https://console.mistral.ai). Elle n'est jamais commitée : `.env` est ignoré par git.
-
-## Lancement
-
-```bash
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app
 ```
 
 Puis ouvrez [http://localhost:8000](http://localhost:8000).
+
+La clé API est disponible sur [console.mistral.ai](https://console.mistral.ai). Elle n'est jamais commitée : `.env` est ignoré par git.
 
 ## Configuration (`.env`)
 

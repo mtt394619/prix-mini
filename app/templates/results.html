@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>Résultats pour « {{ query }} »</h2>
+  {% if error %}
+    <div class="banner error">{{ error }}</div>
+  {% endif %}
+  {% if not new_offers and not used_offers and not error %}
+    <p class="muted">Aucune offre trouvée. Essayez une formulation plus précise.</p>
+  {% endif %}
+  {% if not item %}
+    <form action="/track" method="post" class="inline-form">
+      <input type="hidden" name="name" value="{{ query }}">
+      <button type="submit">📌 Suivre cet objet (alertes de baisse de prix)</button>
+    </form>
+  {% endif %}
+</section>
+
+<div class="columns">
+  <section class="card">
+    <h2>✨ Neuf</h2>
+    {% if new_offers %}
+      <ol class="offers">
+        {% for offer in new_offers %}
+        <li class="offer">
+          <div class="offer-price">{{ "%.2f €"|format(offer["price"]) }}</div>
+          <div class="offer-body">
+            <a class="offer-title" href="{{ offer['url'] }}" target="_blank" rel="noopener noreferrer">{{ offer["title"] }}</a>
+            <div class="offer-site">{{ offer["site"] }}</div>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">Aucune offre neuve trouvée.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>♻️ Occasion</h2>
+    {% if used_offers %}
+      <ol class="offers">
+        {% for offer in used_offers %}
+        <li class="offer">
+          <div class="offer-price">{{ "%.2f €"|format(offer["price"]) }}</div>
+          <div class="offer-body">
+            <a class="offer-title" href="{{ offer['url'] }}" target="_blank" rel="noopener noreferrer">{{ offer["title"] }}</a>
+            <div class="offer-site">{{ offer["site"] }}</div>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">Aucune offre d'occasion trouvée.</p>
+    {% endif %}
+  </section>
+</div>
+
+{% if item and history %}
+<section class="card">
+  <h2>📉 Historique des prix ({{ item["name"] }})</h2>
+  <table>
+    <thead>
+      <tr><th>Date</th><th>Meilleur neuf</th><th>Meilleure occasion</th></tr>
+    </thead>
+    <tbody>
+      {% for h in history %}
+      <tr>
+        <td>{{ h["checked_at"][:16].replace("T", " ") }} UTC</td>
+        <td>{{ "%.2f €"|format(h["best_new"]) if h["best_new"] else "—" }}</td>
+        <td>{{ "%.2f €"|format(h["best_used"]) if h["best_used"] else "—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}
