@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>🔔 Alertes de baisse de prix</h2>
+  {% if alerts %}
+    <table>
+      <thead>
+        <tr><th>Objet</th><th>État</th><th>Ancien prix</th><th>Nouveau prix</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        {% for alert in alerts %}
+        <tr>
+          <td>{{ alert["item_name"] }}</td>
+          <td><span class="pill {{ 'pill-new' if alert['condition'] == 'neuf' else 'pill-used' }}">{{ alert["condition"] }}</span></td>
+          <td>{{ "%.2f €"|format(alert["old_price"]) }}</td>
+          <td class="price-down">↓ {{ "%.2f €"|format(alert["new_price"]) }}</td>
+          <td>{{ alert["created_at"][:16].replace("T", " ") }} UTC</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <form action="/alerts/read" method="post">
+      <button type="submit" class="secondary">Marquer les alertes comme lues</button>
+    </form>
+  {% else %}
+    <p class="muted">Aucune alerte pour l'instant. Suivez des objets ci-dessous pour être averti quand leur prix baisse.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>📌 Objets suivis</h2>
+  {% if items %}
+    <table>
+      <thead>
+        <tr><th>Objet</th><th>Dernière vérification</th><th>Meilleur neuf</th><th>Meilleure occasion</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>{{ item["name"] }}</td>
+          <td>{{ (item["last_checked_at"] or "—")[:16].replace("T", " ") if item["last_checked_at"] else "—" }}</td>
+          <td>{{ "%.2f €"|format(item["last_best_new"]) if item["last_best_new"] else "—" }}</td>
+          <td>{{ "%.2f €"|format(item["last_best_used"]) if item["last_best_used"] else "—" }}</td>
+          <td class="actions">
+            <form action="/items/{{ item['id'] }}/check" method="post">
+              <button type="submit">Vérifier</button>
+            </form>
+            <form action="/items/{{ item['id'] }}/delete" method="post">
+              <button type="submit" class="danger">Retirer</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">Aucun objet suivi. Faites une recherche puis cliquez sur « Suivre cet objet ».</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>🔎 Recherches récentes</h2>
+  {% if searches %}
+    <ul class="recent">
+      {% for s in searches %}
+      <li><a href="/search?q={{ s['query'] | urlencode }}">{{ s["query"] }}</a> <span class="muted">{{ s["created_at"][:16].replace("T", " ") }} UTC</span></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">Aucune recherche pour l'instant.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Prix-Mini{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <a class="brand" href="/">🏷️ Prix-Mini</a>
+      <span class="subtitle">Meilleures offres neuves &amp; occasion</span>
+      {% if unread_alerts %}
+        <span class="badge">{{ unread_alerts }} alerte{{ 's' if unread_alerts > 1 }} neuve{{ 's' if unread_alerts > 1 }}</span>
+      {% endif %}
+    </nav>
+    <form class="search-form" action="/search" method="get">
+      <input type="search" name="q" placeholder="Que cherchez-vous ? (ex. iPhone 15, PS5, vélo électrique…)" value="{{ query or '' }}" required>
+      <button type="submit">Rechercher</button>
+    </form>
+    {% if not api_key_set %}
+      <div class="banner warning">
+        ⚠️ La clé <code>MISTRAL_API_KEY</code> n'est pas configurée. Copiez <code>.env.example</code> en <code>.env</code>, renseignez votre clé puis relancez le serveur.
+      </div>
+    {% endif %}
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p>Les résultats proviennent d'une recherche web par IA — vérifiez toujours l'annonce avant d'acheter.</p>
+  </footer>
+</body>
+</html>
